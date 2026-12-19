@@ -5,9 +5,9 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.animatable.SingletonGeoAnimatable;
-import software.bernie.geckolib.animatable.client.RenderProvider;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
@@ -36,19 +36,18 @@ public class KnifeItem extends SwordItem implements GeoItem {
     }
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-    private final Supplier<Object> renderProvider = GeoItem.makeRenderer(this);
 
     @Override
-    public void createRenderer(Consumer<Object> consumer) {
-        consumer.accept(new RenderProvider() {
+    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+        consumer.accept(new IClientItemExtensions() {
             private KnifeRenderer renderer;
-            @Override public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+            @Override
+            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
                 if (renderer == null) renderer = new KnifeRenderer();
                 return renderer;
             }
         });
     }
-    @Override public Supplier<Object> getRenderProvider() { return renderProvider; }
     @Override public AnimatableInstanceCache getAnimatableInstanceCache() { return cache; }
 
     @Override

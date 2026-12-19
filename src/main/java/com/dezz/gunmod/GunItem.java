@@ -4,9 +4,9 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.animatable.SingletonGeoAnimatable;
-import software.bernie.geckolib.animatable.client.RenderProvider;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
@@ -37,7 +37,6 @@ public class GunItem extends Item implements GeoItem {
     public final GunType type;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-    private final Supplier<Object> renderProvider = GeoItem.makeRenderer(this);
 
     public GunItem(GunType type, Properties props) {
         super(props);
@@ -46,8 +45,8 @@ public class GunItem extends Item implements GeoItem {
     }
 
     @Override
-    public void createRenderer(Consumer<Object> consumer) {
-        consumer.accept(new RenderProvider() {
+    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+        consumer.accept(new IClientItemExtensions() {
             private GunRenderer renderer;
             @Override
             public BlockEntityWithoutLevelRenderer getCustomRenderer() {
@@ -56,8 +55,6 @@ public class GunItem extends Item implements GeoItem {
             }
         });
     }
-
-    @Override public Supplier<Object> getRenderProvider() { return renderProvider; }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
