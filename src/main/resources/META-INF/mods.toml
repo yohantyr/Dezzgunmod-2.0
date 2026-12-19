@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+[[mods]]
+modId="dezzgunmod"
+version="1.0.0"
+displayName="Dezz's Gunmod"
+description='''Guns, ammo, skins and a slide mechanic.'''
+[[dependencies.dezzgunmod]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.dezzgunmod]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.dezzgunmod]]
+modId="geckolib"
+mandatory=true
+versionRange="[4.4,5)"
+ordering="AFTER"
+side="BOTH"

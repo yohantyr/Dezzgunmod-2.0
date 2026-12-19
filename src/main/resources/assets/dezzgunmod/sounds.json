@@ -1,0 +1,108 @@
+{
+ "shot_vanguard_ar": {
+  "sounds": [
+   "dezzgunmod:shot_vanguard_ar_1",
+   "dezzgunmod:shot_vanguard_ar_2",
+   "dezzgunmod:shot_vanguard_ar_3"
+  ],
+  "subtitle": "subtitles.dezzgunmod.shot"
+ },
+ "shot_hornet_smg": {
+  "sounds": [
+   "dezzgunmod:shot_hornet_smg_1",
+   "dezzgunmod:shot_hornet_smg_2",
+   "dezzgunmod:shot_hornet_smg_3"
+  ],
+  "subtitle": "subtitles.dezzgunmod.shot"
+ },
+ "shot_longshot_sniper": {
+  "sounds": [
+   "dezzgunmod:shot_longshot_sniper_1",
+   "dezzgunmod:shot_longshot_sniper_2",
+   "dezzgunmod:shot_longshot_sniper_3"
+  ],
+  "subtitle": "subtitles.dezzgunmod.shot"
+ },
+ "shot_breaker_shotgun": {
+  "sounds": [
+   "dezzgunmod:shot_breaker_shotgun_1",
+   "dezzgunmod:shot_breaker_shotgun_2",
+   "dezzgunmod:shot_breaker_shotgun_3"
+  ],
+  "subtitle": "subtitles.dezzgunmod.shot"
+ },
+ "shot_anvil_lmg": {
+  "sounds": [
+   "dezzgunmod:shot_anvil_lmg_1",
+   "dezzgunmod:shot_anvil_lmg_2",
+   "dezzgunmod:shot_anvil_lmg_3"
+  ],
+  "subtitle": "subtitles.dezzgunmod.shot"
+ },
+ "shot_hammerhead_pump": {
+  "sounds": [
+   "dezzgunmod:shot_hammerhead_pump_1",
+   "dezzgunmod:shot_hammerhead_pump_2",
+   "dezzgunmod:shot_hammerhead_pump_3"
+  ],
+  "subtitle": "subtitles.dezzgunmod.shot"
+ },
+ "shot_sidekick_pistol": {
+  "sounds": [
+   "dezzgunmod:shot_sidekick_pistol_1",
+   "dezzgunmod:shot_sidekick_pistol_2",
+   "dezzgunmod:shot_sidekick_pistol_3"
+  ],
+  "subtitle": "subtitles.dezzgunmod.shot"
+ },
+ "reload": {
+  "sounds": [
+   "dezzgunmod:reload"
+  ]
+ },
+ "empty": {
+  "sounds": [
+   "dezzgunmod:empty"
+  ]
+ },
+ "slide": {
+  "sounds": [
+   "dezzgunmod:slide"
+  ]
+ },
+ "kill_vanguard_ar": {
+  "sounds": [
+   "dezzgunmod:kill_vanguard_ar"
+  ]
+ },
+ "kill_hornet_smg": {
+  "sounds": [
+   "dezzgunmod:kill_hornet_smg"
+  ]
+ },
+ "kill_longshot_sniper": {
+  "sounds": [
+   "dezzgunmod:kill_longshot_sniper"
+  ]
+ },
+ "kill_breaker_shotgun": {
+  "sounds": [
+   "dezzgunmod:kill_breaker_shotgun"
+  ]
+ },
+ "kill_hammerhead_pump": {
+  "sounds": [
+   "dezzgunmod:kill_hammerhead_pump"
+  ]
+ },
+ "kill_anvil_lmg": {
+  "sounds": [
+   "dezzgunmod:kill_anvil_lmg"
+  ]
+ },
+ "kill_sidekick_pistol": {
+  "sounds": [
+   "dezzgunmod:kill_sidekick_pistol"
+  ]
+ }
+}
