@@ -97,7 +97,9 @@ public class GunItem extends Item implements GeoItem {
     void reload(Level level, Player p, ItemStack gun) {
         int need = type.magSize - getAmmo(gun);
         if (need <= 0) return;
-        for (ItemStack inv : p.getInventory().items) {
+        java.util.List<ItemStack> sources = new java.util.ArrayList<>(p.getInventory().items);
+        sources.addAll(p.getInventory().offhand);
+        for (ItemStack inv : sources) {
             if (inv.is(type.ammo.get())) {
                 inv.shrink(1);
                 if (p instanceof ServerPlayer sp) anim(sp, gun, "reload");
@@ -108,7 +110,7 @@ public class GunItem extends Item implements GeoItem {
                 return;
             }
         }
-        p.displayClientMessage(Component.literal("No ammo"), true);
+        p.displayClientMessage(Component.literal("No ammo - need " + type.ammo.get().getDescription().getString()), true);
     }
 
     void shoot(ServerPlayer p, ItemStack stack) {
@@ -168,12 +170,13 @@ public class GunItem extends Item implements GeoItem {
             hit.getEntity().invulnerableTime = 0;
             LivingEntity victim = hit.getEntity() instanceof LivingEntity lv ? lv : null;
             boolean wasAlive = victim != null && victim.isAlive();
-            hit.getEntity().hurt(p.damageSources().playerAttack(p), head ? type.damage * 1.5f : type.damage);
+            float dealt = head ? type.damage * 1.5f : type.damage;
+            hit.getEntity().hurt(p.damageSources().playerAttack(p), dealt);
             if (sig && level instanceof ServerLevel hl) {
                 SignatureFx.impact(hl, type, hit.getLocation());
                 if (wasAlive && !victim.isAlive()) SignatureFx.kill(hl, type, victim, p);
             }
-            if (wasAlive && p instanceof ServerPlayer sp) Net.toClient(sp, new Net.Hit(!victim.isAlive()));
+            if (wasAlive && p instanceof ServerPlayer sp) Net.toClient(sp, new Net.Hit(!victim.isAlive(), dealt, head));
             if (ember && wasAlive && !victim.isAlive() && level instanceof ServerLevel kl) killEffect(kl, victim);
         }
     }

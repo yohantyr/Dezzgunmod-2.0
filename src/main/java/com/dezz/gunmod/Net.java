@@ -22,10 +22,11 @@ public final class Net {
     public record Fire(boolean on) {}
     public record Reload() {}
     public record Shot(float kick) {}
-    public record Hit(boolean kill) {}
+    public record Hit(boolean kill, float dmg, boolean head) {}
     public record InspectReq() {}
     public record KillFx(int gun) {}
     public record Backstab() {}
+    public record SetSkin(int skin) {}
 
     public static void init() {
         CH.registerMessage(0, Fire.class, (m, b) -> b.writeBoolean(m.on()), b -> new Fire(b.readBoolean()), (m, c) -> {
@@ -48,8 +49,8 @@ public final class Net {
             c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientControls.shot(m.kick())));
             c.get().setPacketHandled(true);
         });
-        CH.registerMessage(3, Hit.class, (m, b) -> b.writeBoolean(m.kill()), b -> new Hit(b.readBoolean()), (m, c) -> {
-            c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientControls.hit(m.kill())));
+        CH.registerMessage(3, Hit.class, (m, b) -> { b.writeBoolean(m.kill()); b.writeFloat(m.dmg()); b.writeBoolean(m.head()); }, b -> new Hit(b.readBoolean(), b.readFloat(), b.readBoolean()), (m, c) -> {
+            c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientControls.hit(m.kill(), m.dmg(), m.head())));
             c.get().setPacketHandled(true);
         });
     }
@@ -77,6 +78,18 @@ public final class Net {
     static {
         CH.registerMessage(6, Backstab.class, (m, b) -> {}, b -> new Backstab(), (m, c) -> {
             c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> KillFxClient::backstab));
+            c.get().setPacketHandled(true);
+        });
+    }
+
+    static {
+        CH.registerMessage(7, SetSkin.class, (m, b) -> b.writeInt(m.skin()), b -> new SetSkin(b.readInt()), (m, c) -> {
+            c.get().enqueueWork(() -> {
+                ServerPlayer p = c.get().getSender();
+                if (p == null || m.skin() < 0 || m.skin() >= GunItem.SKINS.length) return;
+                ItemStack s = p.getMainHandItem();
+                if (s.getItem() instanceof GunItem) s.getOrCreateTag().putInt("CustomModelData", m.skin());
+            });
             c.get().setPacketHandled(true);
         });
     }

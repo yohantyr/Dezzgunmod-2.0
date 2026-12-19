@@ -41,6 +41,7 @@ public class SettingsScreen extends Screen {
         toggle("Hit sound", Settings.HITSOUND, "On", "Off");
         toggle("Ammo counter", Settings.AMMO_HUD, "On", "Off");
         toggle("Slide", Settings.SLIDE, "On", "Off");
+        toggle("Damage counter", Settings.DMG_COUNTER, "On", "Off");
         slider("ADS sensitivity", 0.1, 1.0, Settings.ADS_SENS.get(), d -> {
             Settings.ADS_SENS.set(d); return Math.round(d * 100) + "%"; });
         slider("Recoil", 0, 1, Settings.RECOIL.get(), d -> {

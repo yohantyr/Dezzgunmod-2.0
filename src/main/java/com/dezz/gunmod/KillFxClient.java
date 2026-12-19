@@ -19,13 +19,14 @@ public final class KillFxClient {
 
     public static void trigger(int gun) {
         GunType t = GunType.values()[Math.floorMod(gun, GunType.values().length)];
+        if (true) return;   // screen flash / shake / banner disabled for all signature kills
         color = COL[Math.floorMod(gun, COL.length)];
         text = SignatureFx.name(t).toUpperCase();
         flash = 8; shake = 10; banner = 50;
     }
 
     public static void backstab() {
-        color = 0xFF2A2A; text = "BACKSTAB"; flash = 8; shake = 10; banner = 50;
+        // screen flash / shake / "BACKSTAB" banner removed (the kill itself, particles and sound are unchanged)
     }
 
     @SubscribeEvent

@@ -21,18 +21,21 @@ import org.lwjgl.glfw.GLFW;
 public final class ClientControls {
     public static final KeyMapping RELOAD = new KeyMapping("key.dezzgunmod.reload", GLFW.GLFW_KEY_R, "key.categories.dezzgunmod");
     public static final KeyMapping MENU = new KeyMapping("key.dezzgunmod.settings", GLFW.GLFW_KEY_O, "key.categories.dezzgunmod");
+    public static final KeyMapping SKIN_MENU = new KeyMapping("key.dezzgunmod.skins", GLFW.GLFW_KEY_K, "key.categories.dezzgunmod");
     public static final KeyMapping INSPECT = new KeyMapping("key.dezzgunmod.inspect", GLFW.GLFW_KEY_V, "key.categories.dezzgunmod");
     public static boolean isAiming() { return aiming; }
     private static final int[] COLORS = {0xFFFFFFFF, 0xFF00FF66, 0xFFFF3030, 0xFF00E5FF, 0xFFFFEE00};
     private static boolean aiming, firing, useWasDown;
     private static Double savedSens;
     private static int hitTicks, autoWait;
-    private static boolean hitKill;
+    private static boolean hitKill, dmgHead;
+    private static float dmgTotal;
+    private static int dmgTicks;
 
     @Mod.EventBusSubscriber(modid = DezzGunmod.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
     public static final class Keys {
         @SubscribeEvent
-        public static void register(RegisterKeyMappingsEvent e) { e.register(RELOAD); e.register(MENU); e.register(INSPECT); }
+        public static void register(RegisterKeyMappingsEvent e) { e.register(RELOAD); e.register(MENU); e.register(INSPECT); e.register(SKIN_MENU); }
     }
 
     private static GunItem gun() {
@@ -61,6 +64,7 @@ public final class ClientControls {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) { aim(false); firing = false; return; }
         while (MENU.consumeClick()) mc.setScreen(new SettingsScreen());
+        while (SKIN_MENU.consumeClick()) if (gun() != null && mc.screen == null) mc.setScreen(new SkinScreen());
         boolean active = gun() != null && mc.screen == null;
         boolean use = mc.options.keyUse.isDown();
         if (!active || lookingAtContainer()) aim(false);
@@ -83,6 +87,7 @@ public final class ClientControls {
             autoWait = 20;
         }
         if (hitTicks > 0) hitTicks--;
+        if (dmgTicks > 0 && --dmgTicks == 0) dmgTotal = 0;
     }
 
     private static void aim(boolean on) {
@@ -120,7 +125,10 @@ public final class ClientControls {
         p.setXRot(Math.max(-90f, p.getXRot() - k));
     }
 
-    public static void hit(boolean kill) {
+    public static void hit(boolean kill, float dmg, boolean head) {
+        dmgTotal = dmgTicks > 0 ? dmgTotal + dmg : dmg;   // pellets / burst hits add up while the counter is showing
+        dmgHead = head;
+        dmgTicks = 40;
         hitKill = kill || hitKill && hitTicks > 0;
         hitTicks = 6;
         if (Settings.HITSOUND.get())
@@ -157,6 +165,12 @@ public final class ClientControls {
             for (int i = 3; i < 8; i++)
                 for (int sx = -1; sx <= 1; sx += 2)
                     for (int sy = -1; sy <= 1; sy += 2) g.fill(cx + sx * i, cy + sy * i, cx + sx * i + 1, cy + sy * i + 1, hc);
+        }
+        if (Settings.DMG_COUNTER.get() && dmgTicks > 0) {
+            String t = (dmgTotal == Math.floor(dmgTotal) ? String.valueOf((int) dmgTotal) : String.format("%.1f", dmgTotal));
+            int col = hitKill ? 0xFFFF2020 : dmgHead ? 0xFFFFDD33 : 0xFFFFFFFF;
+            int alpha = Math.min(255, dmgTicks * 12) << 24;
+            g.drawString(mc.font, t, cx + 12, cy - 16 - (40 - dmgTicks) / 4, (col & 0xFFFFFF) | alpha, true);
         }
         if (Settings.AMMO_HUD.get()) {
             ItemStack s = mc.player.getMainHandItem();
