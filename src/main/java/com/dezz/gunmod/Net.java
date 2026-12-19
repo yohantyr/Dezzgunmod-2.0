@@ -27,6 +27,7 @@ public final class Net {
     public record KillFx(int gun) {}
     public record Backstab() {}
     public record SetSkin(int skin) {}
+    public record PlayAnim(int entityId, String name) {}
 
     public static void init() {
         CH.registerMessage(0, Fire.class, (m, b) -> b.writeBoolean(m.on()), b -> new Fire(b.readBoolean()), (m, c) -> {
@@ -86,12 +87,31 @@ public final class Net {
         CH.registerMessage(7, SetSkin.class, (m, b) -> b.writeInt(m.skin()), b -> new SetSkin(b.readInt()), (m, c) -> {
             c.get().enqueueWork(() -> {
                 ServerPlayer p = c.get().getSender();
-                if (p == null || m.skin() < 0 || m.skin() >= GunItem.SKINS.length) return;
+                if (p == null || m.skin() < 0) return;
                 ItemStack s = p.getMainHandItem();
-                if (s.getItem() instanceof GunItem) s.getOrCreateTag().putInt("CustomModelData", m.skin());
+                if (s.getItem() instanceof GunItem && m.skin() < GunItem.SKINS.length
+                        || s.getItem() instanceof KnifeItem && m.skin() < KnifeItem.SKINS.length)
+                    s.getOrCreateTag().putInt("CustomModelData", m.skin());
             });
             c.get().setPacketHandled(true);
         });
+    }
+
+    static {
+        CH.registerMessage(8, PlayAnim.class, (m, b) -> { b.writeInt(m.entityId()); b.writeUtf(m.name()); },
+                b -> new PlayAnim(b.readInt(), b.readUtf()), (m, c) -> {
+            c.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
+                var mc = net.minecraft.client.Minecraft.getInstance();
+                if (mc.level != null && mc.level.getEntity(m.entityId()) instanceof net.minecraft.world.entity.player.Player pl)
+                    PlayerAnims.play(pl, m.name());
+            }));
+            c.get().setPacketHandled(true);
+        });
+    }
+
+    /** Tell everyone who can see this player (and the player) to play a player-animation. */
+    public static void playAnim(ServerPlayer p, String name) {
+        CH.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> p), new PlayAnim(p.getId(), name));
     }
 
     public static void toClient(ServerPlayer p, Object msg) { CH.send(PacketDistributor.PLAYER.with(() -> p), msg); }

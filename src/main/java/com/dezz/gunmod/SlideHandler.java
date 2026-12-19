@@ -28,6 +28,7 @@ public class SlideHandler {
             Vec3 look = p.getLookAngle();
             slideDir = new Vec3(look.x, 0, look.z).normalize();
             slideTicks = 14; speed = 0.55; cooldown = 40;
+            PlayerAnims.play(p, "slide");
             p.level().playLocalSound(p.getX(), p.getY(), p.getZ(), ModSounds.SLIDE.get(),
                     net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1f, false);
         }

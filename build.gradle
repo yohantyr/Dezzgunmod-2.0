@@ -25,9 +25,11 @@ minecraft {
 }
 repositories {
     maven { url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
+    maven { url = 'https://maven.kosmx.dev/' }   // playerAnimator
 }
 dependencies {
     implementation fg.deobf('software.bernie.geckolib:geckolib-forge-1.20.1:4.4.9')
+    implementation fg.deobf('dev.kosmx.player-anim:player-animation-lib-forge:1.0.2-rc1+1.20')
     minecraft 'net.minecraftforge:forge:1.20.1-47.3.0'
 }
 tasks.named('jar').configure { finalizedBy 'reobfJar' }

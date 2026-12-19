@@ -12,10 +12,12 @@ public class SkinScreen extends Screen {
     private final ItemStack held;
     private int selected;
     private final ItemStack preview;
+    private final String[] names;
 
     public SkinScreen() {
         super(Component.literal("Choose Skin"));
         held = Minecraft.getInstance().player.getMainHandItem();
+        names = held.getItem() instanceof KnifeItem ? KnifeItem.SKINS : GunItem.SKINS;
         selected = held.hasTag() ? held.getTag().getInt("CustomModelData") : 0;
         preview = held.copy();
         setPreview(selected);
@@ -29,12 +31,12 @@ public class SkinScreen extends Screen {
     @Override
     protected void init() {
         int cols = 2, bw = 110, bh = 20, left = 10, top = 34;
-        for (int i = 0; i < GunItem.SKINS.length; i++) {
+        for (int i = 0; i < names.length; i++) {
             final int skin = i;
-            addRenderableWidget(Button.builder(Component.literal(GunItem.SKINS[i]), b -> setPreview(skin))
+            addRenderableWidget(Button.builder(Component.literal(names[i]), b -> setPreview(skin))
                     .bounds(left + (i % cols) * (bw + 4), top + (i / cols) * (bh + 4), bw, bh).build());
         }
-        int by = top + (GunItem.SKINS.length / cols) * (bh + 4) + 6;
+        int by = top + (names.length / cols) * (bh + 4) + 6;
         addRenderableWidget(Button.builder(Component.literal("Equip"), b -> {
             Net.CH.sendToServer(new Net.SetSkin(selected));
             onClose();
@@ -57,7 +59,7 @@ public class SkinScreen extends Screen {
         g.pose().scale(s, s, 1f);
         g.renderItem(preview, -8, -8);
         g.pose().popPose();
-        g.drawCenteredString(font, GunItem.SKINS[selected], cx, height - 30, 0xFFFFFF);
+        g.drawCenteredString(font, names[selected], cx, height - 30, 0xFFFFFF);
         super.render(g, mx, my, pt);
     }
 }

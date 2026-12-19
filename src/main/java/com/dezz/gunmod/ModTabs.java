@@ -16,13 +16,11 @@ public class ModTabs {
             .title(Component.translatable("itemGroup.dezzgunmod"))
             .icon(() -> new ItemStack(ModItems.GUNS.get(0).get()))
             .displayItems((params, out) -> {
-                // every gun in every skin
+                // one entry per gun (70 heavy 3D models in one tab made the inventory crawl); pick other skins with the Skin Menu key (K)
                 for (var g : ModItems.GUNS)
-                    for (int skin = 0; skin < GunItem.SKINS.length; skin++)
-                        out.accept(GunItem.withSkin(g.get(), skin));
+                    out.accept(GunItem.withSkin(g.get(), 0));
                 for (var k : ModItems.KNIVES)
-                    for (int skin = 0; skin < KnifeItem.SKINS.length; skin++)
-                        out.accept(KnifeItem.withSkin(k.get(), skin));
+                    out.accept(KnifeItem.withSkin(k.get(), 0));
                 out.accept(ModItems.RIFLE_AMMO.get());
                 out.accept(ModItems.SMG_AMMO.get());
                 out.accept(ModItems.SNIPER_AMMO.get());

@@ -64,7 +64,7 @@ public final class ClientControls {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) { aim(false); firing = false; return; }
         while (MENU.consumeClick()) mc.setScreen(new SettingsScreen());
-        while (SKIN_MENU.consumeClick()) if (gun() != null && mc.screen == null) mc.setScreen(new SkinScreen());
+        while (SKIN_MENU.consumeClick()) if ((gun() != null || mc.player.getMainHandItem().getItem() instanceof KnifeItem) && mc.screen == null) mc.setScreen(new SkinScreen());
         boolean active = gun() != null && mc.screen == null;
         boolean use = mc.options.keyUse.isDown();
         if (!active || lookingAtContainer()) aim(false);
@@ -144,16 +144,9 @@ public final class ClientControls {
         GuiGraphics g = e.getGuiGraphics();
         int w = g.guiWidth(), h = g.guiHeight(), cx = w / 2, cy = h / 2;
         int c = COLORS[Settings.CROSS_COLOR.get()], gap = Settings.CROSS_GAP.get();
-        if (aiming && gun().type == GunType.LONGSHOT) {          // scope
-            int r = h * 2 / 5;
-            g.fill(0, 0, cx - r, h, 0xFF000000);
-            g.fill(cx + r, 0, w, h, 0xFF000000);
-            g.fill(cx - r, 0, cx + r, cy - r, 0xFF000000);
-            g.fill(cx - r, cy + r, cx + r, h, 0xFF000000);
-            g.fill(cx - r, cy, cx + r, cy + 1, 0xFF000000);
-            g.fill(cx, cy - r, cx + 1, cy + r, 0xFF000000);
-        } else if (aiming) {
-            g.fill(cx - 1, cy - 1, cx + 1, cy + 1, c);
+        if (aiming) {
+            ItemStack held = mc.player.getMainHandItem();
+            Sights.draw(g, gun().type, held.hasTag() ? held.getTag().getInt("CustomModelData") : 0, cx, cy, w, h);
         } else {
             g.fill(cx - gap - 5, cy, cx - gap, cy + 1, c);
             g.fill(cx + gap + 1, cy, cx + gap + 6, cy + 1, c);

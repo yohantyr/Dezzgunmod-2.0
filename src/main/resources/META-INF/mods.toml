@@ -24,3 +24,10 @@ mandatory=true
 versionRange="[4.4,5)"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.dezzgunmod]]
+modId="playeranimator"
+mandatory=true
+versionRange="[1.0.2,)"
+ordering="AFTER"
+side="CLIENT"

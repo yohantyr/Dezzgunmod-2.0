@@ -97,12 +97,19 @@ public class GunItem extends Item implements GeoItem {
     void reload(Level level, Player p, ItemStack gun) {
         int need = type.magSize - getAmmo(gun);
         if (need <= 0) return;
+        if (p.getAbilities().instabuild) {   // creative: reload for free, no ammo item needed
+            if (p instanceof ServerPlayer sp) { anim(sp, gun, "reload"); Net.playAnim(sp, "reload"); }
+            gun.getOrCreateTag().putInt("Ammo", type.magSize);
+            p.getCooldowns().addCooldown(this, type.reloadTicks);
+            level.playSound(null, p.blockPosition(), ModSounds.RELOAD.get(), SoundSource.PLAYERS, 1f, 1f);
+            return;
+        }
         java.util.List<ItemStack> sources = new java.util.ArrayList<>(p.getInventory().items);
         sources.addAll(p.getInventory().offhand);
         for (ItemStack inv : sources) {
             if (inv.is(type.ammo.get())) {
                 inv.shrink(1);
-                if (p instanceof ServerPlayer sp) anim(sp, gun, "reload");
+                if (p instanceof ServerPlayer sp) { anim(sp, gun, "reload"); Net.playAnim(sp, "reload"); }
                 gun.getOrCreateTag().putInt("Ammo", type.magSize);
                 p.getCooldowns().addCooldown(this, type.reloadTicks);
                 level.playSound(null, p.blockPosition(), ModSounds.RELOAD.get(),
@@ -122,6 +129,7 @@ public class GunItem extends Item implements GeoItem {
         }
         stack.getOrCreateTag().putInt("Ammo", ammo - 1);
         anim(p, stack, "shoot");
+        Net.playAnim(p, "shoot");
         if (skin(stack) == SignatureFx.SKIN)
             SignatureFx.muzzle(p.serverLevel(), type, p.getEyePosition(), p.getLookAngle());
         for (int i = 0; i < type.pellets; i++) fire(level, p, stack);
